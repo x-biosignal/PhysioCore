@@ -7,16 +7,16 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/x-biosignal/PhysioCore/blob/main/inst/CITATION)
+[`DESCRIPTION`](https://github.com/x-biosignal/PhysioCore/blob/main/DESCRIPTION)
 
-Matsui Y (2026). *PhysioCore: Core Data Structures for Physiological
-Signal Analysis*. R package version 0.5.0,
+Matsui Y (2026). *PhysioCore: Compatibility Layer for the
+PhysioExperiment Data Model*. R package version 1.2.0,
 <https://github.com/x-biosignal/PhysioCore>.
 
     @Manual{,
-      title = {PhysioCore: Core Data Structures for Physiological Signal Analysis},
+      title = {PhysioCore: Compatibility Layer for the PhysioExperiment Data Model},
       author = {Yusuke Matsui},
       year = {2026},
-      note = {R package version 0.5.0},
+      note = {R package version 1.2.0},
       url = {https://github.com/x-biosignal/PhysioCore},
     }

@@ -10,6 +10,16 @@ ECG, IMU, and motion capture. With 45 exported functions, PhysioCore
 delivers lightweight but comprehensive infrastructure for channel
 management, event handling, array operations, and core signal accessors.
 
+> **PhysioCore is now a compatibility package.** The data model it used
+> to implement – the `PhysioExperiment` class and the containers for
+> multiple streams, repeated sessions and cohorts – lives in the
+> [PhysioExperiment](https://github.com/x-biosignal/PhysioExperiment)
+> package. This package re-exports that interface unchanged, so
+> [`library(PhysioCore)`](https://github.com/x-biosignal/PhysioCore),
+> `PhysioCore::fn()` and `S4` objects saved while the classes were
+> defined here all keep working. New code should depend on
+> `PhysioExperiment` directly.
+
 ## Installation
 
 You can install PhysioCore from
@@ -17,15 +27,17 @@ You can install PhysioCore from
 
 ``` r
 
+# the containers build on Bioconductor, so its repositories are needed too
+install.packages("BiocManager", repos = "https://cloud.r-project.org")
 install.packages("PhysioCore",
-  repos = c("https://x-biosignal.r-universe.dev", "https://cloud.r-project.org"))
+  repos = c("https://x-biosignal.r-universe.dev", BiocManager::repositories()))
 ```
 
 Or install the development version from GitHub:
 
 ``` r
 
-# install.packages("remotes")
+# install.packages("remotes", repos = "https://cloud.r-project.org")
 remotes::install_github("x-biosignal/PhysioCore")
 ```
 
@@ -37,7 +49,6 @@ library(PhysioCore)
 
 # Create a PhysioExperiment from a signal matrix (time x channels)
 signal_matrix <- matrix(rnorm(1000 * 4), nrow = 1000, ncol = 4)
-colnames(signal_matrix) <- c("Fz", "Cz", "Pz", "Oz")
 
 pe <- PhysioExperiment(
   assays = list(raw = signal_matrix),
@@ -50,14 +61,16 @@ nChannels(pe)      # 4
 duration(pe)       # 4.0 (seconds)
 timeIndex(pe)      # time vector in seconds
 
-# Channel management
+# Channels are auto-named Ch1..Chn; assign montage labels and types, then select
+channelNames(pe) <- c("Fz", "Cz", "Pz", "Oz")
+pe <- setChannelTypes(pe, types = "eeg")
 pe_subset <- pickChannels(pe, c("Fz", "Cz"))
-channelNames(pe)
-channelTypes(pe)
+channelInfo(pe)
 
-# Add events (e.g., stimulus markers)
-pe <- addEvents(pe, name = "stimulus", onset = c(0.5, 1.5, 2.5), duration = 0.1)
-events(pe)
+# Add events (e.g., stimulus markers) and read them back
+pe <- addEvents(pe, onset = c(0.5, 1.5, 2.5), duration = 0.1, type = "stimulus")
+getEvents(pe)
+nEvents(pe)        # 3
 
 # Summarize the object
 summary(pe)
@@ -78,45 +91,55 @@ durations, and labels.
 A full suite of functions for working with signal channels:
 
 - **Selection:**
-  [`pickChannels()`](https://x-biosignal.github.io/PhysioCore/reference/pickChannels.md),
-  [`dropChannels()`](https://x-biosignal.github.io/PhysioCore/reference/dropChannels.md)
+  [`pickChannels()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`dropChannels()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
 - **Naming:**
-  [`channelNames()`](https://x-biosignal.github.io/PhysioCore/reference/channelNames.md),
-  [`renameChannels()`](https://x-biosignal.github.io/PhysioCore/reference/renameChannels.md)
-- **Metadata:** `channelTypes()`, `channelUnits()`
-- **Spatial:** `channelPositions()`, `setMontage()`
+  [`channelNames()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`renameChannels()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
+- **Metadata:**
+  [`setChannelTypes()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`setChannelUnits()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`channelInfo()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
+- **Spatial:**
+  [`setElectrodePositions()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`getElectrodePositions()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`applyMontage()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
 
 ### Event Management
 
 Flexible event handling for experimental paradigms:
 
 - **Modification:**
-  [`addEvents()`](https://x-biosignal.github.io/PhysioCore/reference/addEvents.md),
-  [`removeEvents()`](https://x-biosignal.github.io/PhysioCore/reference/removeEvents.md)
-- **Querying:** `events()`, `queryEvents()`
+  [`addEvents()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`removeEvents()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
+- **Querying:**
+  [`getEvents()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`eventQuery()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md),
+  [`nEvents()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
 - **Conversion:** Time-sample index conversion utilities
 
 ### Core Accessors
 
 Essential property accessors for physiological signal objects:
 
-- [`samplingRate()`](https://x-biosignal.github.io/PhysioCore/reference/samplingRate.md)
+- [`samplingRate()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
   / `samplingRate<-()` – sampling frequency in Hz
-- [`duration()`](https://x-biosignal.github.io/PhysioCore/reference/duration.md)
+- [`duration()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
   – recording duration in seconds
-- [`nChannels()`](https://x-biosignal.github.io/PhysioCore/reference/nChannels.md)
+- [`nChannels()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
   – number of signal channels
-- [`timeIndex()`](https://x-biosignal.github.io/PhysioCore/reference/timeIndex.md)
+- [`timeIndex()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
   – time vector corresponding to sample indices
 
 ### Array Operations
 
 Standard R operations adapted for physiological signal semantics:
 
-- [`cbind()`](https://rdrr.io/r/base/cbind.html) /
-  [`rbind()`](https://rdrr.io/r/base/cbind.html) – combine experiments
-  by channels or time
-- [`extractWindow()`](https://x-biosignal.github.io/PhysioCore/reference/extractWindow.md)
+- [`cbindPhysio()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
+  /
+  [`rbindPhysio()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
+  – combine experiments by channels or time
+- [`extractWindow()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
   – extract time windows by seconds or samples
 - `[` subsetting – standard bracket subsetting with S4 dispatch
 
@@ -124,12 +147,14 @@ Standard R operations adapted for physiological signal semantics:
 
 Robust missing data management for real-world recordings:
 
-- [`checkNA()`](https://x-biosignal.github.io/PhysioCore/reference/checkNA.md)
+- [`checkNA()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
   – detect and report missing values per channel
-- `fillNA()` – interpolation-based gap filling
-- [`replaceNA()`](https://x-biosignal.github.io/PhysioCore/reference/replaceNA.md)
+- [`handleNA()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
+  – interpolation-based gap filling
+- [`replaceNA()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
   – replace missing values with specified strategy
-- `summaryNA()` – per-channel missing data summary statistics
+- [`naSummary()`](https://x-biosignal.github.io/PhysioCore/reference/PhysioCore-reexports.md)
+  – per-channel missing data summary statistics
 
 ### S4 Methods
 

@@ -2,7 +2,5 @@
 
 ### Articles
 
-- [Getting Started with
-  PhysioCore](https://x-biosignal.github.io/PhysioCore/articles/getting-started.md):
-- [Event Handling in
-  PhysioCore](https://x-biosignal.github.io/PhysioCore/articles/event-handling.md):
+- [PhysioCore: using the data model through the compatibility
+  layer](https://x-biosignal.github.io/PhysioCore/articles/PhysioCore.md):
